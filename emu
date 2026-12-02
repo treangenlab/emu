@@ -549,17 +549,13 @@ def generate_alignments(in_file_list, out_basename, database):
     sam_align_file = "{}_emu_alignments.sam".format(out_basename)
     db_sequence_file = os.path.join(database, 'species_taxid.fasta')
 
+    # pass arguments as a list so paths containing spaces stay intact
+    mm2_command = ["minimap2", "-ax", args.type, "-t", str(args.threads), "-N", str(args.N), "-p", ".9"]
     # force minimap2 to consider the forward transcript strand only
     if args.mm2_forward_only:
-        subprocess.check_output("minimap2 -ax {} -t {} -N {} -p .9 -u f -K {} {} {} -o {}".
-                                format(args.type, args.threads, args.N, args.K,
-                                    db_sequence_file, input_file, sam_align_file),
-                                shell=True)
-    else:
-        subprocess.check_output("minimap2 -ax {} -t {} -N {} -p .9 -K {} {} {} -o {}".
-                                format(args.type, args.threads, args.N, args.K,
-                                    db_sequence_file, input_file, sam_align_file),
-                                shell=True)
+        mm2_command += ["-u", "f"]
+    mm2_command += ["-K", str(args.K), db_sequence_file] + list(in_file_list) + ["-o", sam_align_file]
+    subprocess.check_output(mm2_command)
 
     return sam_align_file
 

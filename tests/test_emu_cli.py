@@ -52,3 +52,23 @@ def test_cli_on_example_datasets(emu_command_tpl, abundance_filepath_tpl, expect
 
     for species, expected_abundance in expected_abundancies.items():
         assert df[df["species"] == species].iloc[0]["abundance"] == expected_abundance
+
+
+def test_cli_with_spaces_in_paths():
+    # Input and output paths containing spaces must reach minimap2 as single arguments (#128).
+    tempdir = tempfile.TemporaryDirectory()
+    run_dir = os.path.join(tempdir.name, "my runs")
+    os.makedirs(run_dir)
+    input_path = os.path.join(run_dir, "full length.fa")
+    with open("example/full_length.fa") as src, open(input_path, "w") as dst:
+        dst.write(src.read())
+    output_dir = os.path.join(run_dir, "out dir")
+
+    subprocess.check_output(
+        ["./emu", "abundance", "--db", "emu_database", "--output-dir", output_dir, "--keep-files", input_path]
+    )
+
+    abundance_filepath = os.path.join(output_dir, "full length_rel-abundance.tsv")
+    assert os.path.exists(abundance_filepath)
+    df = pd.read_csv(abundance_filepath, sep="\t")
+    assert df[df["species"] == "Sphingobacterium puteale"].iloc[0]["abundance"] == 0.5
