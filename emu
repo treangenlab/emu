@@ -720,7 +720,7 @@ def create_reduced_fasta(fasta_dict, db_name):
 
 def build_ncbi_taxonomy(unique_tids, nodes_dict, names_dict, filepath):
     """Creates a tsv file where for each id in unique_tids a tax lineage is written to the file.
-            each value of the tax lineage is seperated by a tab.
+            each value of the tax lineage is separated by a tab.
 
         unique_tids(set): set of ints of each unique taxid in list of database sequences
         nodes_dict{int:[int, str]}: dict of nodes.dmp with 'tax_id' as keys,
